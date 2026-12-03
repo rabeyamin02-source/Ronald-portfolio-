@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ঢাকা থানা ম্যাপ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7ff;--card:#fff;--tx:#1b2240;--mu:#5d6684;--land:#fff8e7;--water:#bfe3ff;--bd:#dfe5f5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10142a;--card:#1b2140;--tx:#eef1ff;--mu:#a3abcc;--land:#1d2547;--water:#16406b;--bd:#2c3560}}
+:root[data-theme="dark"]{--bg:#10142a;--card:#1b2140;--tx:#eef1ff;--mu:#a3abcc;--land:#1d2547;--water:#16406b;--bd:#2c3560}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Bengali',system-ui,sans-serif}
+header{background:linear-gradient(120deg,#ef4444,#f59e0b,#10b981,#3b82f6,#8b5cf6,#ec4899);background-size:300% 300%;animation:bg 8s ease infinite;color:#fff;padding:14px 14px 16px;text-align:center}
+@keyframes bg{50%{background-position:100% 50%}}
+h1{margin:0;font-size:20px;animation:drop .8s ease both}
+header p{margin:2px 0 0;font-size:12px;opacity:.95}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.sb{position:relative;max-width:560px;margin:-14px auto 0;padding:0 12px}
+.sb input{width:100%;padding:12px 16px;border-radius:30px;border:2px solid transparent;background:var(--card);color:var(--tx);font:inherit;box-shadow:0 6px 20px rgba(60,70,150,.25);outline:none;transition:.25s}
+.sb input:focus{border-color:#8b5cf6;transform:scale(1.02)}
+#res{position:absolute;left:12px;right:12px;top:52px;background:var(--card);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-height:260px;overflow:auto;z-index:20;display:none}
+#res div{padding:10px 14px;border-bottom:1px solid var(--bd);cursor:pointer;display:flex;gap:8px;align-items:center;font-size:14px}
+#res div:hover{background:var(--bg)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:12px;max-width:900px;margin:0 auto}
+.chip{flex:none;border:0;color:#fff;padding:6px 12px;border-radius:20px;font:600 12px 'Noto Sans Bengali',sans-serif;cursor:pointer;transition:.2s;opacity:.55}
+.chip.on{opacity:1;transform:scale(1.08);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+#wrap{position:relative;max-width:900px;margin:0 auto 12px;padding:0 12px}
+#map{width:100%;height:62vh;min-height:380px;border-radius:20px;background:var(--water);touch-action:none;box-shadow:0 8px 24px rgba(60,70,150,.2);cursor:grab;display:block}
+.zb{position:absolute;right:22px;display:flex;flex-direction:column;gap:6px;top:10px}
+.zb button{width:38px;height:38px;border-radius:12px;border:0;background:var(--card);color:var(--tx);font-size:20px;box-shadow:0 3px 8px rgba(0,0,0,.25);cursor:pointer}
+.pin{cursor:pointer}
+.pin .ring{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-out infinite}
+@keyframes pulse{from{transform:scale(1);opacity:.7}to{transform:scale(3.2);opacity:0}}
+.pin .c{stroke:#fff;stroke-width:1.5;transition:r .2s}
+.pin:hover .c{r:8}
+.pin.sel .c{r:10;animation:bounce .7s ease infinite alternate}
+@keyframes bounce{to{r:7}}
+.pin.hide{display:none}
+.lbl{font-size:7px;fill:var(--tx);pointer-events:none;paint-order:stroke;stroke:var(--land);stroke-width:2px;font-weight:600}
+#card{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(94vw,480px);background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:0 12px 40px rgba(0,0,0,.35);transform:translate(-50%,160%);transition:transform .45s cubic-bezier(.2,1.2,.4,1);border-top:6px solid #8b5cf6;z-index:30}
+#card.show{transform:translate(-50%,0)}
+#card h2{margin:0;font-size:18px}
+#card small{color:var(--mu)}
+#card p{margin:6px 0 0;font-size:14px;line-height:1.5}
+#bld{transition:opacity .5s}#hl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#hl a{background:var(--bg);color:var(--tx);padding:6px 10px;border-radius:14px;font-size:13px;text-decoration:none;border:1px solid var(--bd)}#x{position:absolute;right:10px;top:8px;border:0;background:var(--bg);color:var(--tx);width:28px;height:28px;border-radius:50%;cursor:pointer}
+.note{text-align:center;color:var(--mu);font-size:11px;padding:0 14px 90px}
+</style>
+</head>
+<body>
+<header><h1>🚔 ঢাকা শহরের থানা ম্যাপ</h1><p>ডিএমপি বিভাগ অনুযায়ী রঙিন · ক্লিক করে বিস্তারিত দেখুন</p></header>
+<div class="sb"><input id="q" placeholder="🔍 থানা, এলাকা বা বিভাগ খুঁজুন…" autocomplete="off"><div id="res"></div></div>
+<div id="chips"></div>
+<div id="wrap"><svg id="map" viewBox="0 0 680 916" preserveAspectRatio="xMidYMid slice"></svg>
+<div class="zb"><button id="zi">＋</button><button id="zo">−</button><button id="zr">⟲</button></div></div>
+<div class="note">ম্যাপটি একটি সরল চিত্র; রাস্তা ও বাড়িঘর আনুমানিক (জুম করলে দেখা যায়), আসল ম্যাপের জন্য Google Maps বাটন ব্যবহার করুন। হটলাইন নম্বর ডিএমপির অফিসিয়াল ওয়েবসাইট থেকে নেওয়া; খালি থাকলে ৯৯৯ ব্যবহার করুন। সঠিক তথ্যের জন্য ডিএমপির অফিসিয়াল সূত্র দেখুন।</div>
+<div id="card"><button id="x">✕</button><h2 id="ct"></h2><small id="cs"></small><p id="c1"></p><p id="c2"></p><div id="hl"></div></div>
+<script>
+const D={M:["মতিঝিল বিভাগ","#ef4444"],T:["তেজগাঁও বিভাগ","#f59e0b"],R:["রমনা বিভাগ","#10b981"],L:["লালবাগ বিভাগ","#8b5cf6"],W:["ওয়ারী বিভাগ","#ec4899"],I:["মিরপুর বিভাগ","#06b6d4"],G:["গুলশান বিভাগ","#3b82f6"],U:["উত্তরা বিভাগ","#84cc16"]};
+const S=`U|উত্তরা পূর্ব|Uttara East|23.874|90.400|উত্তরা সেক্টর ও আবাসিক এলাকা
+U|উত্তরা পশ্চিম|Uttara West|23.866|90.385|উত্তরা পশ্চিম ও আজমপুর অংশ
+U|তুরাগ|Turag|23.885|90.372|তুরাগ নদী ও দিয়াবাড়ী সংলগ্ন এলাকা
+U|দক্ষিণখান|Dakshinkhan|23.855|90.425|দক্ষিণখান ও আশকোনা এলাকা
+U|উত্তরখান|Uttarkhan|23.868|90.440|উত্তরখান ও ডুমনী এলাকা
+U|বিমানবন্দর|Airport|23.851|90.408|হযরত শাহজালাল বিমানবন্দর এলাকা
+U|খিলক্ষেত|Khilkhet|23.830|90.425|খিলক্ষেত ও নিকুঞ্জ এলাকা
+G|গুলশান|Gulshan|23.792|90.414|গুলশান ও বারিধারা কূটনৈতিক এলাকা
+G|বনানী|Banani|23.794|90.403|বনানী আবাসিক ও বাণিজ্যিক এলাকা
+G|বাড্ডা|Badda|23.781|90.426|বাড্ডা ও মধ্যবাড্ডা এলাকা
+G|ভাটারা|Vatara|23.800|90.432|ভাটারা ও কুড়িল সংলগ্ন এলাকা
+G|রামপুরা|Rampura|23.762|90.426|রামপুরা ও বনশ্রী এলাকা
+G|ক্যান্টনমেন্ট|Cantonment|23.800|90.395|ঢাকা সেনানিবাস সংলগ্ন এলাকা
+I|মিরপুর মডেল|Mirpur Model|23.806|90.368|মিরপুর ১০-১১ নম্বর এলাকা
+I|পল্লবী|Pallabi|23.826|90.364|পল্লবী ও মিরপুর ১২ এলাকা
+I|কাফরুল|Kafrul|23.795|90.381|কাফরুল ও আগারগাঁও সংলগ্ন এলাকা
+I|শাহ আলী|Shah Ali|23.817|90.352|মিরপুর ১ ও শাহ আলী মাজার এলাকা
+I|দারুস সালাম|Darus Salam|23.780|90.352|দারুস সালাম ও মিরপুর ২ এলাকা
+I|রূপনগর|Rupnagar|23.800|90.345|রূপনগর ও পাইকপাড়া এলাকা
+I|ভাষানটেক|Bhashantek|23.822|90.388|ভাষানটেক ও সেনপাড়া এলাকা
+T|তেজগাঁও|Tejgaon|23.760|90.392|তেজগাঁও ও ফার্মগেট এলাকা
+T|তেজগাঁও শিল্পাঞ্চল|Tejgaon Industrial|23.768|90.402|তেজগাঁও শিল্প এলাকা ও মহাখালী সংলগ্ন
+T|শেরেবাংলা নগর|Sher-e-Bangla Nagar|23.768|90.381|জাতীয় সংসদ ভবন ও আগারগাঁও এলাকা
+T|আদাবর|Adabor|23.771|90.357|আদাবর ও শ্যামলী এলাকা
+T|মোহাম্মদপুর|Mohammadpur|23.758|90.360|মোহাম্মদপুর ও তাজমহল রোড এলাকা
+T|হাতিরঝিল|Hatirjheel|23.752|90.401|হাতিরঝিল ও মগবাজার সংলগ্ন এলাকা
+R|রমনা|Ramna|23.739|90.400|রমনা পার্ক ও সচিবালয় এলাকা
+R|শাহবাগ|Shahbagh|23.738|90.394|শাহবাগ ও ঢাকা বিশ্ববিদ্যালয় এলাকা
+R|ধানমন্ডি|Dhanmondi|23.746|90.376|ধানমন্ডি আবাসিক এলাকা
+R|নিউমার্কেট|New Market|23.733|90.385|নিউমার্কেট ও আজিমপুর এলাকা
+R|কলাবাগান|Kalabagan|23.750|90.385|কলাবাগান ও লালমাটিয়া এলাকা
+R|হাজারীবাগ|Hazaribagh|23.728|90.366|হাজারীবাগ ও রায়েরবাজার এলাকা
+L|লালবাগ|Lalbagh|23.719|90.388|লালবাগ কেল্লা ও আশপাশ
+L|চকবাজার|Chawkbazar|23.714|90.395|পুরান ঢাকার চকবাজার এলাকা
+L|কামরাঙ্গীরচর|Kamrangirchar|23.700|90.365|বুড়িগঙ্গা তীরের কামরাঙ্গীরচর এলাকা
+L|বংশাল|Bangshal|23.717|90.405|বংশাল ও নবাবপুর এলাকা
+L|কোতোয়ালী|Kotwali|23.708|90.407|সদরঘাট ও পুরান ঢাকার কেন্দ্র
+W|ওয়ারী|Wari|23.721|90.417|ওয়ারী ও টিকাটুলী এলাকা
+W|গেন্ডারিয়া|Gendaria|23.705|90.425|গেন্ডারিয়া ও ধুপখোলা এলাকা
+W|সূত্রাপুর|Sutrapur|23.710|90.415|সূত্রাপুর ও লক্ষ্মীবাজার এলাকা
+M|মতিঝিল|Motijheel|23.733|90.418|মতিঝিল বাণিজ্যিক এলাকা
+M|শাহজাহানপুর|Shahjahanpur|23.738|90.423|শাহজাহানপুর ও রেলওয়ে কলোনি এলাকা
+M|পল্টন|Paltan|23.735|90.411|পল্টন ও দৈনিক বাংলা এলাকা
+M|খিলগাঁও|Khilgaon|23.748|90.431|খিলগাঁও ও তিলপাপাড়া এলাকা
+M|সবুজবাগ|Sabujbagh|23.738|90.436|সবুজবাগ ও বাসাবো এলাকা
+M|মুগদা|Mugda|23.730|90.440|মুগদা ও মান্ডা এলাকা
+M|যাত্রাবাড়ী|Jatrabari|23.708|90.440|যাত্রাবাড়ী ও দনিয়া এলাকা
+M|কদমতলী|Kadamtali|23.700|90.450|কদমতলী ও দক্ষিণ দনিয়া এলাকা
+M|শ্যামপুর|Shyampur|23.693|90.435|শ্যামপুর ও কাঠেরপুল এলাকা
+M|ডেমরা|Demra|23.724|90.490|ডেমরা ও স্টাফ কোয়ার্টার এলাকা`.split("\n").map(l=>{const a=l.split("|");return{d:a[0],bn:a[1],en:a[2],lat:+a[3],lng:+a[4],area:a[5]}});
+const H2={};`Uttara East|8914126|01794449948
+Uttara West|8991315|01769058065
+Turag|8981247|01199883645
+Dakshinkhan|8931777|01191001188
+Uttarkhan|8931888|01794449946
+Airport|8901853|01191001166
+Khilkhet|8911786|01199883611
+Gulshan|9895826|01191001144
+Banani|9894032|
+Badda|9882625|01191001155
+Vatara|9897438|01763661177
+Rampura|7290999|01794449924
+Cantonment|8712350|01199883739
+Mirpur Model|9001001|01199883734
+Pallabi|9015922|01199883735
+Kafrul|9001061|01769914772
+Shah Ali|9002777|01199883625
+Darus Salam|8032333|01199802025
+Rupnagar|9002177|
+Bhashantek|8713023|01769914785
+Tejgaon|9119444|
+Tejgaon Industrial|8870309|
+Sher-e-Bangla Nagar|9124154|01199867888
+Adabor|9133265|01199867799
+Mohammadpur|9119943|01199883742
+Ramna|9350468|01199883720
+Shahbagh|9676699|
+Dhanmondi|8631941|01199883622
+New Market|8631942|01199883627
+Kalabagan|9665254|
+Hazaribagh|9669900|01199883722
+Lalbagh|9660105|01199883721
+Chawkbazar|7313966|01199883724
+Kamrangirchar|7320323|01199883725
+Bangshal|9565700|01199883723
+Kotwali|7116255|01199883646
+Wari|9553377|
+Gendaria|7453294|01199883733
+Sutrapur|7116233|
+Motijheel|9571000|01199883726
+Shahjahanpur|9360535|
+Paltan|9360802|01199883737
+Khilgaon|7219090|01191003388
+Sabujbagh|7219988|01199883736
+Mugda|7549722|
+Jatrabari|7546244|01199883729
+Kadamtali|7547755|01199883732
+Shyampur|7440691|01199883730
+Demra|7501155|01199883727`.split("\n").forEach(l=>{const a=l.split("|");H2[a[0]]=[a[1],a[2]]});
+const NS="http://www.w3.org/2000/svg",svg=document.getElementById("map"),$=id=>document.getElementById(id);
+const X=g=>(g-90.335)*4000,Y=t=>(23.895-t)*4362;
+const mk=(n,at,p)=>{const e=document.createElementNS(NS,n);for(const k in at)e.setAttribute(k,at[k]);(p||svg).appendChild(e);return e};
+const path=(pts,at)=>mk("path",Object.assign({d:"M"+pts.map(p=>X(p[0]).toFixed(0)+","+Y(p[1]).toFixed(0)).join(" L")},at));
+mk("rect",{x:0,y:0,width:680,height:916,fill:"var(--water)"});
+mk("path",{d:"M95,0 L680,0 L680,916 L120,916 C90,760 140,640 105,520 C80,380 120,200 95,0Z",fill:"var(--land)"});
+path([[90.340,23.730],[90.358,23.712],[90.375,23.694],[90.40,23.688],[90.43,23.684],[90.47,23.684]],{fill:"none",stroke:"#5bb4f5","stroke-width":9,"stroke-linecap":"round",opacity:.8});
+path([[90.343,23.895],[90.352,23.865],[90.358,23.84],[90.344,23.82],[90.336,23.80]],{fill:"none",stroke:"#5bb4f5","stroke-width":9,"stroke-linecap":"round",opacity:.8});
+const t1=mk("text",{x:X(90.385),y:Y(23.686)+3,class:"lbl",fill:"#2a7fd0"});t1.textContent="〰 বুড়িগঙ্গা";
+const t2=mk("text",{x:X(90.337)+8,y:Y(23.872),class:"lbl"});t2.textContent="তুরাগ";
+const P=["#f4a261","#e76f51","#2a9d8f","#e9c46a","#a8dadc","#c77dff","#90be6d"];
+const RD=[[[90.389,23.757],[90.398,23.778],[90.400,23.795],[90.408,23.840],[90.400,23.872]],
+[[90.375,23.735],[90.370,23.760],[90.367,23.780],[90.366,23.806],[90.364,23.830]],
+[[90.402,23.775],[90.420,23.790],[90.428,23.800],[90.427,23.822],[90.425,23.850]],
+[[90.428,23.780],[90.426,23.762],[90.425,23.748],[90.418,23.733]],
+[[90.425,23.712],[90.442,23.707],[90.49,23.724]],
+[[90.395,23.738],[90.411,23.733],[90.420,23.730],[90.440,23.730]],
+[[90.407,23.708],[90.413,23.713],[90.415,23.725],[90.412,23.736]],
+[[90.368,23.738],[90.365,23.760],[90.362,23.775],[90.357,23.795]],
+[[90.352,23.760],[90.352,23.790],[90.350,23.820]],
+[[90.376,23.746],[90.392,23.748],[90.402,23.752],[90.432,23.748]],
+[[90.405,23.832],[90.425,23.830],[90.44,23.868]]];
+RD.forEach(r=>{path(r,{fill:"none",stroke:"#e3b04b","stroke-width":7,"stroke-linecap":"round",opacity:.7});path(r,{fill:"none",stroke:"#fff","stroke-width":4,"stroke-linecap":"round"})});
+[["বিমানবন্দর সড়ক",90.402,23.815],["মিরপুর রোড",90.368,23.775],["প্রগতি সরণি",90.429,23.795],["ঢাকা–ডেমরা হাইওয়ে",90.445,23.713]].forEach(l=>{const t=mk("text",{x:X(l[1]),y:Y(l[2]),class:"lbl"});t.textContent=l[0]});
+const bg=mk("g",{id:"bld",opacity:0});
+S.forEach((s,i)=>{let r=i*7919+13;const rd=()=>(r=(r*9301+49297)%233280)/233280,cx=X(s.lng),cy=Y(s.lat);
+mk("path",{d:`M${cx-58},${cy}H${cx+58}M${cx},${cy-40}V${cy+40}`,stroke:"#fff","stroke-width":4,opacity:.9},bg);
+for(let a=-4;a<=4;a++)for(let b=-3;b<=3;b++){if(!a||!b||rd()<.2)continue;const w=5+rd()*4,h=5+rd()*4;mk("rect",{x:cx+a*13-w/2,y:cy+b*11-h/2,width:w,height:h,rx:1.2,fill:P[(rd()*P.length)|0],opacity:.85},bg)}});
+const pins=[];
+S.forEach((s,i)=>{const col=D[s.d][1],g=mk("g",{class:"pin",transform:`translate(${X(s.lng)},${Y(s.lat)})`});
+mk("circle",{r:6,fill:col,class:"ring",style:`animation-delay:${(i%9)*.25}s`},g);
+mk("circle",{r:6,fill:col,class:"c"},g);
+const tx=mk("text",{x:9,y:3,class:"lbl"},g);tx.textContent=s.bn;
+g.addEventListener("click",e=>{e.stopPropagation();pick(i)});s.g=g;pins.push(g)});
+let vb=[0,0,680,916],act=null,sel=-1;
+const setVB=()=>svg.setAttribute("viewBox",vb.join(" "));$("bld").setAttribute("opacity",vb[2]<320?1:0);
+function zoom(f,cx,cy){cx=cx??vb[0]+vb[2]/2;cy=cy??vb[1]+vb[3]/2;const w=Math.min(680,Math.max(60,vb[2]*f)),h=w*916/680;vb=[cx-(cx-vb[0])*w/vb[2],cy-(cy-vb[1])*h/vb[3],w,h];setVB()}
+$("zi").onclick=()=>zoom(.7);$("zo").onclick=()=>zoom(1.4);$("zr").onclick=()=>{vb=[0,0,680,916];setVB()};
+svg.addEventListener("wheel",e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(e.deltaY<0?.85:1.18,vb[0]+(e.clientX-r.left)/r.width*vb[2],vb[1]+(e.clientY-r.top)/r.height*vb[3])},{passive:false});
+let dr=null;
+svg.addEventListener("pointerdown",e=>{dr={x:e.clientX,y:e.clientY,v:vb.slice()}});
+addEventListener("pointermove",e=>{if(!dr)return;const r=svg.getBoundingClientRect(),k=Math.max(vb[2]/r.width,vb[3]/r.height);vb=[dr.v[0]-(e.clientX-dr.x)*k,dr.v[1]-(e.clientY-dr.y)*k,vb[2],vb[3]];setVB()});
+addEventListener("pointerup",()=>dr=null);
+function pick(i){const s=S[i];if(sel>=0)S[sel].g.classList.remove("sel");sel=i;s.g.classList.add("sel");
+const w=220,h=w*916/680,cx=X(s.lng),cy=Y(s.lat);vb=[cx-w/2,cy-h/2-h*.12,w,h];setVB();
+const c=$("card");c.style.borderTopColor=D[s.d][1];$("ct").textContent=s.bn+" থানা";$("cs").textContent=s.en+" Police Station · ডিএমপি "+D[s.d][0];
+$("c1").textContent="📍 এটি "+D[s.d][0]+"-এর অধীন; এলাকা: "+s.area+"।";
+$("c2").textContent="🧭 আনুমানিক অবস্থান: "+s.lat.toFixed(3)+"°উ, "+s.lng.toFixed(3)+"°পূ · জরুরি সেবায় ৯৯৯।";
+const hh=H2[s.en]||[];let x="";if(hh[0])x+=`<a href="tel:+8802${hh[0]}">📞 হটলাইন 02-${hh[0]}</a>`;if(hh[1])x+=`<a href="tel:+88${hh[1]}">📱 ${hh[1]}</a>`;x+=`<a href="tel:999">🚨 ৯৯৯</a><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}">🗺️ Google Maps</a>`;$("hl").innerHTML=x;
+c.classList.add("show");$("res").style.display="none"}
+$("x").onclick=()=>{$("card").classList.remove("show");if(sel>=0)S[sel].g.classList.remove("sel");sel=-1};
+const ch=$("chips");
+function chip(k,txt,col){const b=document.createElement("button");b.className="chip"+(k===act?" on":"");b.style.background=col;b.textContent=txt;b.onclick=()=>{act=act===k?null:k;filt()};b.dataset.k=k||"";ch.appendChild(b)}
+chip(null,"সব","#555");Object.keys(D).forEach(k=>chip(k,D[k][0],D[k][1]));
+function filt(){[...ch.children].forEach(b=>b.classList.toggle("on",(b.dataset.k||null)===(act||null)));S.forEach(s=>s.g.classList.toggle("hide",!!act&&s.d!==act))}
+filt();
+const q=$("q"),res=$("res");
+function find(v){v=v.trim().toLowerCase();return S.map((s,i)=>[s,i]).filter(([s])=>!v||(s.bn+s.en+s.area+D[s.d][0]+(H2[s.en]||[]).join(' ')).toLowerCase().includes(v)).slice(0,30)}
+function show(){const r=find(q.value);res.innerHTML="";if(!r.length){res.innerHTML="<div>কোনো থানা পাওয়া যায়নি</div>"}
+r.forEach(([s,i])=>{const d=document.createElement("div");d.innerHTML=`<span class="dot" style="background:${D[s.d][1]}"></span><b>${s.bn}</b><span style="color:var(--mu);font-size:12px">${D[s.d][0]}</span>`;d.onclick=()=>{q.value=s.bn;pick(i)};res.appendChild(d)});res.style.display="block"}
+q.oninput=show;q.onfocus=show;
+q.onkeydown=e=>{if(e.key==="Enter"){const r=find(q.value);if(r.length)pick(r[0][1])}};
+document.addEventListener("click",e=>{if(!e.target.closest(".sb"))res.style.display="none"});
+</script>
+</body>
+  </html>
